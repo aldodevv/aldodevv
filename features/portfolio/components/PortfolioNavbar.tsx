@@ -132,8 +132,14 @@ export default function PortfolioNavbar() {
         isHome && hiddenAtFooter ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Desktop: gradient scrim, no blur. Mobile/tablet: frosted dark backdrop */}
-      <div className="bg-[#101010]/75 backdrop-blur-[12px] lg:bg-[linear-gradient(to_bottom,rgba(16,16,16,0.92)_55%,transparent_100%)] lg:backdrop-blur-none">
+      {/* Desktop: soft transparent scrim on home so galaxy glow breathes seamlessly to top edge */}
+      <div
+        className={
+          isHome
+            ? "bg-transparent lg:bg-[linear-gradient(to_bottom,rgba(0,0,0,0.45)_0%,transparent_100%)]"
+            : "bg-[#101010]/75 backdrop-blur-[12px] lg:bg-[linear-gradient(to_bottom,rgba(16,16,16,0.92)_55%,transparent_100%)] lg:backdrop-blur-none"
+        }
+      >
         <div className="mx-auto flex h-[64px] lg:h-[91px] items-center justify-between px-[var(--home-gutter)]">
           {/* Left: Brand Mark + Wordmark */}
           <Link

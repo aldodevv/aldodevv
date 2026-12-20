@@ -1,42 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { Github, Linkedin, Instagram } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Github, Linkedin, Instagram, RotateCcw } from "lucide-react";
+import GalaxyParticleCanvas, {
+  DragRotationState,
+  PointerWakeState,
+} from "../components/GalaxyParticleCanvas";
 import { clamp, lerp, smoothstep, usePrefersReducedMotion } from "../hooks/useScrollProgress";
-
-interface OrbitCard {
-  id: string;
-  src: string;
-  alt: string;
-  bg: string;
-  isPortrait?: boolean;
-  /** Target scatter offset in viewport fractions (from center) */
-  sx: number;
-  sy: number;
-  /** Depth scale when scattered */
-  scale: number;
-  /** Opacity when scattered */
-  opacity: number;
-}
-
-const ORBIT_CARDS: OrbitCard[] = [
-  { id: "mux", src: "/assets/mux.png", alt: "Akhmad Aldo", bg: "#2b2522", isPortrait: true, sx: -0.38, sy: -0.28, scale: 1.18, opacity: 0.92 },
-  { id: "flutter", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg", alt: "Flutter", bg: "#1c2a38", sx: 0.36, sy: -0.31, scale: 1.08, opacity: 0.88 },
-  { id: "qlola-ib", src: "https://res.cloudinary.com/dyuol7xfx/image/upload/f_auto,q_auto,w_160/v1773131334/qlola_ib_esqw6r.webp", alt: "QLola IB Token", bg: "#1d2734", sx: -0.44, sy: 0.06, scale: 0.92, opacity: 0.72 },
-  { id: "react", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg", alt: "React", bg: "#1a282e", sx: 0.43, sy: 0.04, scale: 1.14, opacity: 0.86 },
-  { id: "me", src: "/assets/me.png", alt: "Aldo profile", bg: "#2d2624", isPortrait: true, sx: -0.31, sy: 0.34, scale: 1.1, opacity: 0.84 },
-  { id: "nextjs", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg", alt: "Next.js", bg: "#2a2a2a", sx: 0.32, sy: 0.33, scale: 1.0, opacity: 0.78 },
-  { id: "kotlin", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg", alt: "Kotlin", bg: "#2a2232", sx: -0.22, sy: -0.41, scale: 0.72, opacity: 0.42 },
-  { id: "swift", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swift/swift-original.svg", alt: "Swift", bg: "#32221c", sx: 0.21, sy: -0.40, scale: 0.76, opacity: 0.46 },
-  { id: "qlola-mob", src: "https://res.cloudinary.com/dyuol7xfx/image/upload/f_auto,q_auto,w_160/v1773131357/ql_ahxyej.webp", alt: "QLola Mobile", bg: "#1e2736", sx: -0.16, sy: 0.42, scale: 0.68, opacity: 0.38 },
-  { id: "ts", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg", alt: "TypeScript", bg: "#1b2836", sx: 0.14, sy: 0.41, scale: 0.74, opacity: 0.45 },
-  { id: "go", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg", alt: "Go", bg: "#192b2f", sx: -0.46, sy: -0.16, scale: 0.64, opacity: 0.32 },
-  { id: "idn", src: "https://res.cloudinary.com/dyuol7xfx/image/upload/f_auto,q_auto,w_160/v1773131760/9258cc_10a2e00d0ba94f77b2d94b1ec687cafe_mv2_vqrl8a.avif", alt: "IDN Media", bg: "#2d1f21", sx: 0.45, sy: -0.15, scale: 0.66, opacity: 0.34 },
-  { id: "figma", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg", alt: "Figma", bg: "#28222c", sx: -0.39, sy: 0.24, scale: 0.62, opacity: 0.28 },
-  { id: "sprii", src: "https://res.cloudinary.com/dyuol7xfx/image/upload/f_auto,q_auto,w_160/v1773131870/logo_i2sotk.png", alt: "Spriicommerce", bg: "#2c241d", sx: 0.39, sy: 0.22, scale: 0.62, opacity: 0.28 },
-  { id: "mpp", src: "https://res.cloudinary.com/dyuol7xfx/image/upload/f_auto,q_auto,w_160/v1773131290/mpp_jn5sht.webp", alt: "Media Pintar", bg: "#282022", sx: -0.05, sy: -0.44, scale: 0.56, opacity: 0.22 },
-  { id: "node", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg", alt: "Node.js", bg: "#1c2821", sx: 0.04, sy: 0.45, scale: 0.58, opacity: 0.24 },
-];
 
 const BUILT_WITH_ICONS = [
   { name: "Flutter", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg" },
@@ -52,107 +22,264 @@ const MANIFESTO_WORDS =
     " "
   );
 
+function StaggeredLabel({ text, baseDelay = 0.75 }: { text: string; baseDelay?: number }) {
+  return (
+    <span aria-hidden="true" className="inline-flex">
+      {text.split("").map((char, idx) => (
+        <span
+          key={`${char}-${idx}`}
+          className="inline-block animate-astra-letter"
+          style={{ animationDelay: `${(baseDelay + idx * 0.045).toFixed(3)}s` }}
+        >
+          {char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default function HeroManifestoChapter() {
   const sectionRef = useRef<HTMLElement>(null);
-  const heroCenterRef = useRef<HTMLDivElement>(null);
-  const worksWithRef = useRef<HTMLDivElement>(null);
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
+  const heroOverlayRef = useRef<HTMLDivElement>(null);
+  const dragSurfaceRef = useRef<HTMLButtonElement>(null);
+  const bottomBlendRef = useRef<HTMLDivElement>(null);
   const manifestoWrapRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  const scrollProgressRef = useRef(0);
+  const activeRef = useRef(true);
+  const dragRotationRef = useRef<DragRotationState>({
+    targetX: 0,
+    targetY: 0,
+    isDragging: false,
+  });
+  const pointerRef = useRef<PointerWakeState>({
+    nx: 0,
+    ny: 0,
+    vx: 0,
+    vy: 0,
+    active: false,
+  });
+  const dragStartRef = useRef<{ x: number; y: number; rotX: number; rotY: number } | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  const [replayNonce, setReplayNonce] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
 
+  // Pause GPU render loop when scrolled completely away from Section 1
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        activeRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Window-level pointer tracking so hovering anywhere over Section 1 scatters particles
+  // (including over Aldo/devv labels, CTA bar, navbar, and dispersed Manifesto text)
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (!activeRef.current) {
+        pointerRef.current.active = false;
+        return;
+      }
+      const wrap = canvasWrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (e.clientY < rect.top || e.clientY > rect.bottom || e.clientX < rect.left || e.clientX > rect.right) {
+        pointerRef.current.active = false;
+        lastPointerRef.current = null;
+        return;
+      }
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+
+      if (lastPointerRef.current) {
+        const dx = (e.clientX - lastPointerRef.current.x) / Math.max(1, rect.width);
+        const dy = -(e.clientY - lastPointerRef.current.y) / Math.max(1, rect.height);
+        pointerRef.current.vx = clamp(dx * 5.2, -0.35, 0.35);
+        pointerRef.current.vy = clamp(dy * 5.2, -0.35, 0.35);
+      }
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      pointerRef.current.nx = nx;
+      pointerRef.current.ny = ny;
+      pointerRef.current.active = true;
+    };
+
+    const handleWindowPointerLeave = () => {
+      pointerRef.current.active = false;
+      lastPointerRef.current = null;
+    };
+
+    window.addEventListener("pointermove", handleWindowPointerMove, { passive: true });
+    document.addEventListener("pointerleave", handleWindowPointerLeave);
+    return () => {
+      window.removeEventListener("pointermove", handleWindowPointerMove);
+      document.removeEventListener("pointerleave", handleWindowPointerLeave);
+    };
+  }, [reducedMotion]);
+
+  // Scroll-scrubbed orchestration writing directly to refs (zero React re-renders)
   useEffect(() => {
     if (reducedMotion) return;
 
     let rafId = 0;
-    let lastTime = performance.now();
-    let angleOffset = 0;
-    const ORBIT_SPEED = (Math.PI * 2) / 100000; // 100s per full revolution
 
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - lastTime);
-      lastTime = now;
-      angleOffset += dt * ORBIT_SPEED;
-
+    const compute = () => {
+      rafId = 0;
       const el = sectionRef.current;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const total = Math.max(1, rect.height - window.innerHeight);
-        const p = clamp(-rect.top / total, 0, 1);
+      if (!el) return;
 
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const isSmall = vw < 768;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, rect.height - window.innerHeight);
+      const p = clamp(-rect.top / total, 0, 1);
+      scrollProgressRef.current = p;
 
-        // Orbit ellipse radii
-        const rx = isSmall ? Math.min(vw * 0.44, 210) : Math.min(vw * 0.34, 420);
-        const ry = isSmall ? Math.min(vh * 0.33, 250) : Math.min(vh * 0.36, 310);
+      // 1. Fade out Hero overlays cleanly before Manifesto enters (0.10 -> 0.28)
+      if (heroOverlayRef.current) {
+        const fadeOut = smoothstep(0.1, 0.28, p);
+        heroOverlayRef.current.style.opacity = (1 - fadeOut).toFixed(3);
+        heroOverlayRef.current.style.transform = `translate3d(0, ${(-fadeOut * 26).toFixed(1)}px, 0)`;
+        heroOverlayRef.current.style.visibility = fadeOut >= 0.99 ? "hidden" : "visible";
+      }
 
-        // Scatter factor transitions cards smoothly from orbital ring to multi-depth scatter field
-        const scatterT = smoothstep(0.18, 0.5, p);
-        const driftY = Math.max(0, p - 0.5) * -90;
+      // Disable drag surface once hero fades out so manifesto scrolling/selection feels native
+      if (dragSurfaceRef.current) {
+        dragSurfaceRef.current.style.pointerEvents = p > 0.34 ? "none" : "auto";
+      }
 
-        ORBIT_CARDS.forEach((card, i) => {
-          const node = cardRefs.current[i];
-          if (!node) return;
-          const theta = angleOffset + (i / ORBIT_CARDS.length) * Math.PI * 2;
-          const ox = Math.cos(theta) * rx;
-          const oy = Math.sin(theta) * ry;
-
-          const sx = card.sx * vw;
-          const sy = card.sy * vh + driftY * (0.4 + card.scale * 0.6);
-
-          const x = lerp(ox, sx, scatterT);
-          const y = lerp(oy, sy, scatterT);
-          const scale = lerp(1, card.scale, scatterT);
-          const opacity = lerp(isSmall ? 0.86 : 0.94, card.opacity, scatterT);
-
-          node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-          node.style.opacity = opacity.toFixed(3);
-        });
-
-        // Hero Center fade-out (0.14 -> 0.32)
-        if (heroCenterRef.current) {
-          const fadeOut = smoothstep(0.14, 0.32, p);
-          heroCenterRef.current.style.opacity = (1 - fadeOut).toFixed(3);
-          heroCenterRef.current.style.transform = `translate3d(0, ${(-fadeOut * 28).toFixed(1)}px, 0) scale(${(1 - fadeOut * 0.04).toFixed(3)})`;
-          heroCenterRef.current.style.pointerEvents = fadeOut > 0.7 ? "none" : "auto";
-        }
-
-        // Bottom-right Built With bar fade-out
-        if (worksWithRef.current) {
-          const fadeOut = smoothstep(0.08, 0.24, p);
-          worksWithRef.current.style.opacity = (1 - fadeOut).toFixed(3);
-        }
-
-        // Manifesto container fade-in (0.32 -> 0.45)
-        if (manifestoWrapRef.current) {
-          const fadeIn = smoothstep(0.32, 0.45, p);
-          manifestoWrapRef.current.style.opacity = fadeIn.toFixed(3);
-          manifestoWrapRef.current.style.transform = `translate3d(0, ${((1 - fadeIn) * 24).toFixed(1)}px, 0)`;
-          manifestoWrapRef.current.style.pointerEvents = fadeIn > 0.5 ? "auto" : "none";
-        }
-
-        // Word-by-word illumination across p: 0.42 -> 0.90
-        const wordCount = MANIFESTO_WORDS.length;
-        const wordProgress = clamp((p - 0.42) / 0.48, 0, 1);
-        for (let i = 0; i < wordCount; i++) {
-          const span = wordRefs.current[i];
-          if (!span) continue;
-          const start = i / wordCount;
-          const end = start + 2.2 / wordCount;
-          const local = smoothstep(start, end, wordProgress);
-          const op = lerp(0.16, 1, local);
-          span.style.opacity = op.toFixed(3);
+      // 2. Dynamic center-column CSS mask-image dims stars behind Manifesto while keeping rails bright
+      if (canvasWrapRef.current) {
+        const maskStrength = smoothstep(0.3, 0.52, p) * 0.72;
+        if (maskStrength > 0.01) {
+          const midAlpha = (1 - maskStrength).toFixed(3);
+          const maskValue = `linear-gradient(to right, #000 calc(50% - 540px), rgba(0,0,0,${midAlpha}) calc(50% - 360px), rgba(0,0,0,${midAlpha}) calc(50% + 360px), #000 calc(50% + 540px))`;
+          canvasWrapRef.current.style.webkitMaskImage = maskValue;
+          canvasWrapRef.current.style.maskImage = maskValue;
+        } else {
+          canvasWrapRef.current.style.webkitMaskImage = "none";
+          canvasWrapRef.current.style.maskImage = "none";
         }
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      // 3. Fade in Manifesto container (0.34 -> 0.48)
+      if (manifestoWrapRef.current) {
+        const fadeIn = smoothstep(0.34, 0.48, p);
+        manifestoWrapRef.current.style.opacity = fadeIn.toFixed(3);
+        manifestoWrapRef.current.style.transform = `translate3d(0, ${((1 - fadeIn) * 24).toFixed(1)}px, 0)`;
+        manifestoWrapRef.current.style.pointerEvents = fadeIn > 0.5 ? "auto" : "none";
+      }
+
+      // 4. Word-by-word illumination (0.42 -> 0.90)
+      const wordCount = MANIFESTO_WORDS.length;
+      const wordProgress = clamp((p - 0.42) / 0.48, 0, 1);
+      for (let i = 0; i < wordCount; i++) {
+        const span = wordRefs.current[i];
+        if (!span) continue;
+        const start = i / wordCount;
+        const end = start + 2.2 / wordCount;
+        const local = smoothstep(start, end, wordProgress);
+        span.style.opacity = lerp(0.16, 1, local).toFixed(3);
+      }
+
+      // 5. Seamless bottom fade into #101010 obsidian Chapter 2
+      if (bottomBlendRef.current) {
+        const blend = smoothstep(0.76, 0.98, p);
+        bottomBlendRef.current.style.opacity = blend.toFixed(3);
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(compute);
+    };
+
+    compute();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [reducedMotion]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRotationRef.current.isDragging = true;
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      rotX: dragRotationRef.current.targetX,
+      rotY: dragRotationRef.current.targetY,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+
+    if (lastPointerRef.current) {
+      const dx = (e.clientX - lastPointerRef.current.x) / Math.max(1, rect.width);
+      const dy = -(e.clientY - lastPointerRef.current.y) / Math.max(1, rect.height);
+      pointerRef.current.vx = clamp(dx * 5.2, -0.35, 0.35);
+      pointerRef.current.vy = clamp(dy * 5.2, -0.35, 0.35);
+    }
+    lastPointerRef.current = { x: e.clientX, y: e.clientY };
+    pointerRef.current.nx = nx;
+    pointerRef.current.ny = ny;
+    pointerRef.current.active = true;
+
+    if (dragStartRef.current && dragRotationRef.current.isDragging) {
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
+      dragRotationRef.current.targetY = clamp(dragStartRef.current.rotY + dx * 0.0055, -1.15, 1.15);
+      dragRotationRef.current.targetX = clamp(dragStartRef.current.rotX + dy * 0.0045, -0.78, 0.78);
+    }
+  };
+
+  const handlePointerUp = () => {
+    dragRotationRef.current.isDragging = false;
+    dragStartRef.current = null;
+  };
+
+  const handlePointerLeave = () => {
+    dragRotationRef.current.isDragging = false;
+    dragStartRef.current = null;
+    pointerRef.current.active = false;
+    lastPointerRef.current = null;
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const step = 0.22;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      dragRotationRef.current.targetY = clamp(dragRotationRef.current.targetY - step, -1.15, 1.15);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      dragRotationRef.current.targetY = clamp(dragRotationRef.current.targetY + step, -1.15, 1.15);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      dragRotationRef.current.targetX = clamp(dragRotationRef.current.targetX - step, -0.78, 0.78);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      dragRotationRef.current.targetX = clamp(dragRotationRef.current.targetX + step, -0.78, 0.78);
+    }
+  };
+
+  const handleReplay = () => {
+    dragRotationRef.current.targetX = 0;
+    dragRotationRef.current.targetY = 0;
+    setReplayNonce((n) => n + 1);
+  };
 
   const scrollToProjects = () => {
     const el = document.getElementById("ProjectsGrid");
@@ -161,12 +288,21 @@ export default function HeroManifestoChapter() {
 
   if (reducedMotion) {
     return (
-      <section id="Hero" className="relative bg-[#101010] pt-32 pb-20 px-[var(--home-gutter)]">
-        <div className="max-w-[820px] mx-auto text-center space-y-6">
-          <h1 className="font-display font-medium text-[clamp(32px,5.6vmin,54px)] leading-[1.12] tracking-[-0.025em] text-[#f5f5f5]">
-            Mobile &amp; web
-            <br />
-            built to scale
+      <section id="Hero" className="relative bg-black pt-32 pb-24 px-[var(--home-gutter)] overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 astra-ambient-backdrop opacity-55" />
+        <div className="pointer-events-none absolute inset-0 opacity-75">
+          <GalaxyParticleCanvas
+            scrollProgressRef={scrollProgressRef}
+            replayNonce={replayNonce}
+            reducedMotion
+            dragRotationRef={dragRotationRef}
+            pointerRef={pointerRef}
+            activeRef={activeRef}
+          />
+        </div>
+        <div className="relative z-10 max-w-[820px] mx-auto text-center space-y-6">
+          <h1 className="font-display font-medium text-[clamp(32px,5.6vmin,54px)] leading-[1.12] tracking-[-0.025em] text-[#fafafa]">
+            Aldo · Mobile &amp; web built to scale
           </h1>
           <button type="button" onClick={scrollToProjects} className="btn-skydive-primary">
             Explore my work
@@ -186,66 +322,95 @@ export default function HeroManifestoChapter() {
     <section
       id="Hero"
       ref={sectionRef}
-      className="relative w-full h-[290vh] bg-[#101010]"
-      aria-label="Hero and introduction"
+      className="relative w-full h-[290vh] bg-black"
+      aria-label="Hero galaxy and introduction"
     >
       {/* Invisible anchor for #PortfolioAbout smooth scroll targeting Beat 1B */}
       <div id="PortfolioAbout" className="absolute top-[58%] left-0 h-px w-px pointer-events-none" />
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
-        {/* Subtle ambient radial depth */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-black">
+        {/* Astra inverse vignette deep-navy radial glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(235,143,75,0.055),transparent_72%)]"
+          className="pointer-events-none absolute inset-0 astra-ambient-backdrop animate-astra-ambient"
         />
 
-        {/* 16 Orbiting / Scattering Studio Cards */}
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          {ORBIT_CARDS.map((card, i) => (
-            <div
-              key={card.id}
-              ref={(node) => {
-                cardRefs.current[i] = node;
-              }}
-              style={{
-                backgroundColor: card.bg,
-                transform: "translate3d(0px, 0px, 0) translate(-50%, -50%)",
-                opacity: 0,
-              }}
-              className="absolute left-1/2 top-1/2 w-[50px] h-[62px] md:w-[66px] md:h-[82px] rounded-[14px] border border-white/10 shadow-[0_14px_30px_rgba(0,0,0,0.45)] flex items-center justify-center overflow-hidden will-change-transform"
-            >
-              {card.isPortrait ? (
-                <img
-                  src={card.src}
-                  alt={card.alt}
-                  className="w-full h-full object-cover object-top"
-                  loading="eager"
-                />
-              ) : (
-                <img
-                  src={card.src}
-                  alt={card.alt}
-                  className="w-7 h-7 md:w-8 md:h-8 object-contain"
-                  loading="eager"
-                />
-              )}
-            </div>
-          ))}
+        {/* Subtle procedural film grain */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 astra-grain" />
+
+        {/* WebGL Galaxy Particle Field wrapped for dynamic center-column CSS mask-image */}
+        <div
+          ref={canvasWrapRef}
+          className="pointer-events-none absolute inset-0 will-change-[mask-image]"
+        >
+          <GalaxyParticleCanvas
+            scrollProgressRef={scrollProgressRef}
+            replayNonce={replayNonce}
+            reducedMotion={false}
+            dragRotationRef={dragRotationRef}
+            pointerRef={pointerRef}
+            activeRef={activeRef}
+          />
         </div>
 
-        {/* Beat 1A: Hero Centerpiece */}
-        <div
-          ref={heroCenterRef}
-          className="relative z-10 will-change-[opacity,transform]"
-        >
-          <div className="flex flex-col items-center text-center px-6 animate-hero-enter">
-            <h1 className="font-display font-medium text-[clamp(32px,5.6vmin,54px)] leading-[1.12] tracking-[-0.025em] text-[#f5f5f5] max-w-[14ch]">
-              Mobile &amp; web
-              <br />
-              built to scale
-            </h1>
+        {/* Full-hero interactive 3D drag + arrow-key surface */}
+        <button
+          ref={dragSurfaceRef}
+          type="button"
+          aria-label="Drag or use arrow keys to rotate the galaxy star field"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerLeave}
+          onKeyDown={handleKeyDown}
+          className="absolute inset-0 z-10 w-full h-full cursor-grab active:cursor-grabbing bg-transparent focus-visible:outline-2 focus-visible:outline-white/70 focus-visible:-outline-offset-4 touch-pan-y"
+        />
 
-            <div className="mt-7">
+        {/* Beat 1A: Hero Overlays (no CSS fill-mode animation on this scroll-controlled wrapper!) */}
+        <div
+          ref={heroOverlayRef}
+          className="pointer-events-none absolute inset-0 z-20 will-change-[opacity,transform]"
+        >
+          <h1 className="sr-only">
+            Akhmad Aldo (aldodevv) — Mobile &amp; web built to scale
+          </h1>
+
+          {/* Flanking Astra-style Editorial Labels (Desktop md+) keeping blazing spiral core open */}
+          <div
+            key={`left-${replayNonce}`}
+            className="hidden md:flex flex-col items-start absolute left-[var(--home-gutter)] top-1/2 -translate-y-1/2 select-none"
+          >
+            <div className="font-display font-medium text-[clamp(38px,4.6vw,58px)] leading-none tracking-[-0.03em] text-[#fafafa] [text-shadow:0_2px_6px_rgba(0,0,0,0.65),0_0_20px_rgba(0,0,0,0.45)]">
+              <StaggeredLabel text="Aldo" baseDelay={0.65} />
+            </div>
+            <span className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#8f8f8f] animate-hero-enter-fade">
+              Akhmad Aldo Sari
+            </span>
+          </div>
+
+          <div
+            key={`right-${replayNonce}`}
+            className="hidden md:flex flex-col items-end text-right absolute right-[var(--home-gutter)] top-1/2 -translate-y-1/2 select-none"
+          >
+            <div className="font-display font-medium text-[clamp(38px,4.6vw,58px)] leading-none tracking-[-0.03em] text-[#fafafa] [text-shadow:0_2px_6px_rgba(0,0,0,0.65),0_0_20px_rgba(0,0,0,0.45)]">
+              <StaggeredLabel text="devv" baseDelay={0.85} />
+            </div>
+            <span className="mt-2 text-[12px] uppercase tracking-[0.14em] text-[#8f8f8f] animate-hero-enter-fade">
+              Mobile &amp; Web
+            </span>
+          </div>
+
+          {/* Lower-Center Action Bar */}
+          <div className="absolute bottom-9 sm:bottom-11 left-1/2 -translate-x-1/2 w-full max-w-[540px] px-6 flex flex-col items-center text-center">
+            <div className="md:hidden font-display font-medium text-[28px] tracking-[-0.03em] text-[#fafafa] mb-1 [text-shadow:0_2px_8px_rgba(0,0,0,0.75)]">
+              aldodevv
+            </div>
+            <p className="font-display font-medium text-[16px] sm:text-[20px] tracking-[-0.015em] text-[#f5f5f5]/95 [text-shadow:0_2px_12px_rgba(0,0,0,0.8)]">
+              Mobile &amp; web built to scale
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
               <button
                 type="button"
                 onClick={scrollToProjects}
@@ -253,17 +418,14 @@ export default function HeroManifestoChapter() {
               >
                 Explore my work
               </button>
-            </div>
 
-            <div className="mt-6 flex items-center gap-3 text-[13px] text-[#8f8f8f]">
-              <span>Connect on</span>
               <div className="flex items-center gap-1.5">
                 <a
                   href="https://github.com/aldodevv"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="w-7 h-7 rounded-full border border-[#2e2e2e] bg-[#191919]/90 hover:border-[#5a5a5a] hover:text-[#f5f5f5] text-[#acacac] flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full border border-white/15 bg-black/45 hover:bg-white/15 backdrop-blur-md text-[#e0e0e0] hover:text-white flex items-center justify-center transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
                 </a>
@@ -272,7 +434,7 @@ export default function HeroManifestoChapter() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="w-7 h-7 rounded-full border border-[#2e2e2e] bg-[#191919]/90 hover:border-[#5a5a5a] hover:text-[#f5f5f5] text-[#acacac] flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full border border-white/15 bg-black/45 hover:bg-white/15 backdrop-blur-md text-[#e0e0e0] hover:text-white flex items-center justify-center transition-colors"
                 >
                   <Linkedin className="w-3.5 h-3.5" />
                 </a>
@@ -281,42 +443,53 @@ export default function HeroManifestoChapter() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  className="w-7 h-7 rounded-full border border-[#2e2e2e] bg-[#191919]/90 hover:border-[#5a5a5a] hover:text-[#f5f5f5] text-[#acacac] flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full border border-white/15 bg-black/45 hover:bg-white/15 backdrop-blur-md text-[#e0e0e0] hover:text-white flex items-center justify-center transition-colors"
                 >
                   <Instagram className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Bottom-right anchor: Built with */}
-        <div
-          ref={worksWithRef}
-          className="hidden sm:block absolute bottom-7 right-[var(--home-gutter)] z-10 will-change-[opacity]"
-        >
-          <div className="flex items-center gap-2.5 text-[12.5px] text-[#8f8f8f] animate-hero-enter-fade">
-            <span>Built with</span>
-            <div className="flex items-center -space-x-1">
-              {BUILT_WITH_ICONS.map((item) => (
-                <span
-                  key={item.name}
-                  title={item.name}
-                  className="w-6 h-6 rounded-full bg-[#191919] border border-[#2e2e2e] flex items-center justify-center"
-                >
-                  <img src={item.src} alt={item.name} className="w-3.5 h-3.5 object-contain" />
-                </span>
-              ))}
+          {/* Bottom-Left Subtle Stack Anchor + Drag Hint */}
+          <div className="hidden lg:flex flex-col gap-1.5 absolute bottom-6 left-[var(--home-gutter)] text-[12px] text-[#8f8f8f]">
+            <div className="flex items-center gap-2">
+              <span>Built with</span>
+              <div className="flex items-center -space-x-1">
+                {BUILT_WITH_ICONS.map((item) => (
+                  <span
+                    key={item.name}
+                    title={item.name}
+                    className="w-5.5 h-5.5 rounded-full bg-[#12161c]/90 border border-white/15 flex items-center justify-center"
+                  >
+                    <img src={item.src} alt={item.name} className="w-3 h-3 object-contain" />
+                  </span>
+                ))}
+              </div>
+              <span className="text-[#acacac] font-medium">+20 more</span>
             </div>
-            <span className="text-[#acacac] font-medium">+20 more</span>
+            <span className="text-[11px] tracking-[0.04em] text-white/40">
+              Drag or use arrow keys to rotate
+            </span>
           </div>
+
+          {/* Bottom-Right Replay Button (matching Astra's 36x36px circular replay button) */}
+          <button
+            type="button"
+            onClick={handleReplay}
+            aria-label="Replay galaxy animation"
+            title="Replay galaxy animation"
+            className="pointer-events-auto absolute bottom-5 right-5 z-30 w-[36px] h-[36px] rounded-full bg-white/15 hover:bg-white/25 text-white/85 flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Beat 1B: Word-by-Word Scroll-Scrubbed Manifesto */}
         <div
           ref={manifestoWrapRef}
           style={{ opacity: 0, pointerEvents: "none" }}
-          className="absolute inset-0 z-10 flex items-center justify-center px-6 will-change-transform"
+          className="absolute inset-0 z-20 flex items-center justify-center px-6 will-change-[opacity,transform]"
         >
           <p className="font-display font-medium text-[clamp(22px,4.45vmin,40px)] leading-[1.3] tracking-[-0.01em] text-[#f5f5f5] max-w-[829px] w-[86vw] text-center">
             {MANIFESTO_WORDS.map((word, idx) => (
@@ -335,6 +508,14 @@ export default function HeroManifestoChapter() {
             ))}
           </p>
         </div>
+
+        {/* Seamless bottom blend from #000000 into #101010 obsidian Chapter 2 */}
+        <div
+          ref={bottomBlendRef}
+          aria-hidden="true"
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[linear-gradient(to_top,#101010_0%,transparent_100%)] z-20 will-change-[opacity]"
+        />
       </div>
     </section>
   );

@@ -293,6 +293,52 @@ body {
   display: none;
 }
 
+/* OpenAI GPT-6 Astra inspired Galaxy Hero Utilities */
+.astra-ambient-backdrop {
+  background: radial-gradient(
+    ellipse farthest-corner at center,
+    transparent 0%,
+    color-mix(in srgb, #23435f 6.25%, transparent) 25%,
+    color-mix(in srgb, #23435f 25%, transparent) 50%,
+    color-mix(in srgb, #23435f 56.25%, transparent) 75%,
+    #23435f 100%
+  );
+  mix-blend-mode: plus-lighter;
+}
+
+.astra-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+}
+
+@keyframes astra-ambient-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes astra-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-astra-ambient {
+  animation: astra-ambient-in 3.2s ease-out both;
+}
+
+.animate-astra-letter {
+  animation: astra-letter-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
