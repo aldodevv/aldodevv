@@ -1,106 +1,299 @@
-/* Hallmark · theme: Hum (by request) · posture: full-palette · hero: settled · job: portfolio */
+/* Skydive.com Obsidian Editorial Design System */
 @import "tailwindcss";
 
 :root {
-  /* Hallmark Hum Tokens */
-  --color-paper: oklch(97% 0.012 95);
-  --color-paper-2: oklch(94.5% 0.018 95);
-  --color-paper-3: oklch(91% 0.022 95);
-  --color-card: oklch(98.8% 0.007 95);
-  
-  --color-ink: oklch(20% 0.014 255);
-  --color-ink-2: oklch(29% 0.014 255);
-  --color-muted: oklch(47% 0.014 255);
-  --color-rule: oklch(87% 0.016 95);
-  
-  /* Three Accents that never blend */
-  --color-accent: oklch(87% 0.175 96); /* Pear yellow primary */
-  --color-accent-deep: oklch(72% 0.16 92); /* 5px solid edge for pear */
-  --color-accent-ink: oklch(20% 0.014 255);
-  
-  --color-accent-2: oklch(50% 0.17 250); /* Blue links & focus */
-  --color-accent-3: oklch(70% 0.2 22); /* Coral accent */
-  
-  --color-mint: oklch(82% 0.15 152); /* Mint for growth */
-  --color-mint-deep: oklch(48% 0.12 155);
-  
-  --color-edge: oklch(83% 0.04 88);
-  --color-focus: oklch(50% 0.17 250);
+  /* Core Surfaces */
+  --color-ground: #101010;
+  --color-surface: #161616;
+  --color-raised: #191919;
+  --color-card: #202020;
+  --color-card-hover: #2a2a2a;
+  --color-footer: #1e1e1e;
 
-  /* Literal-free shadow & border tokens */
-  --border-accent-primary: oklch(80% 0.15 95 / 0.5);
-  --shadow-color-btn: oklch(20% 0.014 255 / 0.2);
-  --shadow-color-btn-hover: oklch(20% 0.014 255 / 0.25);
-  --shadow-color-btn-active: oklch(20% 0.014 255 / 0.18);
-  --shadow-color-card: oklch(20% 0.014 255 / 0.12);
-  --shadow-color-card-hover: oklch(20% 0.014 255 / 0.16);
-  --shadow-color-card-active: oklch(20% 0.014 255 / 0.1);
-  --grain-dot: oklch(20% 0.014 255 / 0.04);
-  
-  /* Typography */
-  --font-display: "Chillax", ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-body: "Chillax", ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --tracking-display: -0.025em;
-  --display-weight: 600;
-  
-  /* Geometry */
-  --radius-card: 24px;
-  --radius-stock: 16px;
-  --radius-input: 14px;
-  --radius-pill: 999px;
-  --rule-hair: 1px;
-  
-  /* Lighting & Shadows */
-  --shadow-card: 0 1px 3px oklch(20% 0.014 255 / 0.06), 0 14px 28px -12px oklch(20% 0.014 255 / 0.16);
-  --shadow-card-lifted: 0 2px 5px oklch(20% 0.014 255 / 0.08), 0 22px 36px -12px oklch(20% 0.014 255 / 0.22);
-  
+  /* Typography Inks */
+  --color-ink: #f5f5f5;
+  --color-on-inverse: #181818;
+  --color-plate-hover: #dedede;
+  --color-body: #e0e0e0;
+  --color-secondary: #acacac;
+  --color-muted: #8f8f8f;
+  --color-caption: #8c8681;
+
+  /* Hairlines & Controls */
+  --color-line: #2e2e2e;
+  --color-hairline: #5a5a5a;
+  --color-action: #323232;
+  --color-action-border: #454545;
+
+  /* Brand 6-Color Rosette Palette */
+  --color-accent-orange: #eb8f4b;
+  --color-accent-red: #e15f60;
+  --color-accent-green: #569d7b;
+  --color-accent-pink: #e597b4;
+  --color-accent-yellow: #efb24a;
+  --color-accent-blue: #6699c4;
+  --color-imessage-blue: #2ca3fd;
+
+  /* Responsive Layout Gutters */
+  --home-gutter: 16px;
+
   /* Motion Curves */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-micro: 180ms;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* Z-index stack */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-float: 10;
+  --z-nav: 20;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-dropdown: 60;
+
+  /* Legacy aliases for subpages referencing old var names */
+  --color-paper: #101010;
+  --color-paper-2: #191919;
+  --color-rule: #2e2e2e;
+  --color-accent: #f5f5f5;
+  --color-accent-deep: #acacac;
+  --color-accent-2: #6699c4;
+  --color-accent-3: #e15f60;
+  --color-mint: #569d7b;
+  --color-mint-deep: #569d7b;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --home-gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --home-gutter: 64px;
+  }
 }
 
 @theme inline {
-  --color-paper: var(--color-paper);
-  --color-paper-2: var(--color-paper-2);
-  --color-paper-3: var(--color-paper-3);
+  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ground: var(--color-ground);
+  --color-surface: var(--color-surface);
+  --color-raised: var(--color-raised);
   --color-card: var(--color-card);
+  --color-card-hover: var(--color-card-hover);
+  --color-footer: var(--color-footer);
   --color-ink: var(--color-ink);
-  --color-ink-2: var(--color-ink-2);
+  --color-body: var(--color-body);
+  --color-secondary: var(--color-secondary);
   --color-muted: var(--color-muted);
-  --color-rule: var(--color-rule);
-  --color-accent: var(--color-accent);
-  --color-accent-deep: var(--color-accent-deep);
-  --color-accent-2: var(--color-accent-2);
-  --color-accent-3: var(--color-accent-3);
-  --color-mint: var(--color-mint);
-  --color-mint-deep: var(--color-mint-deep);
-  --font-sans: var(--font-display);
-  --font-mono: var(--font-jetbrains-mono), monospace;
+  --color-line: var(--color-line);
+  --color-hairline: var(--color-hairline);
 }
 
-html, body {
-  overflow-x: clip;
-  background-color: var(--color-paper);
+html {
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--color-ground);
   color: var(--color-ink);
-  font-family: var(--font-body);
-  font-weight: 500;
+  overflow-x: clip;
+  scrollbar-color: #2e2e2e #101010;
+}
+
+body {
+  overflow-x: clip;
+  background-color: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
-  scrollbar-color: var(--color-rule) var(--color-paper);
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-ink);
+  background-color: #f5f5f5;
+  color: #101010;
 }
 
-/* Accessible focus ring per Hallmark Floor Rule 6 */
 :focus-visible {
-  outline: 2.5px solid var(--color-focus);
+  outline: 2px solid #6699c4;
   outline-offset: 3px;
 }
 
-/* Reduced motion fallback per Hallmark Floor Rule 7 */
+/* Keyframes matching Skydive.com motion system */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-enter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes marketing-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes terminal-caret {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes skydive-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rosette-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-hero-enter {
+  animation: hero-enter 0.62s var(--ease-out-cubic) both;
+}
+
+.animate-hero-enter-fade {
+  animation: hero-enter-fade 0.62s var(--ease-out-cubic) both;
+}
+
+.animate-menu-in {
+  animation: marketing-menu-in 0.18s var(--ease-out-strong) both;
+}
+
+.animate-terminal-caret {
+  animation: terminal-caret 1s steps(1) infinite;
+}
+
+.animate-marquee {
+  animation: skydive-marquee 42s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-rosette-spin {
+  animation: rosette-spin 1.8s linear infinite;
+}
+
+/* Reusable Skydive CTA Controls */
+.btn-skydive-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  background-color: #f5f5f5;
+  color: #181818;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 180ms var(--ease-out-strong), transform 180ms var(--ease-out-strong);
+}
+
+.btn-skydive-primary:hover {
+  background-color: #dedede;
+  transform: translateY(-1px);
+}
+
+.btn-skydive-primary:active {
+  transform: translateY(0);
+}
+
+.btn-skydive-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background-color: #323232;
+  border: 1px solid #454545;
+  color: #f5f5f5;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong), transform 180ms var(--ease-out-strong);
+}
+
+.btn-skydive-pill:hover {
+  background-color: #3d3d3d;
+  border-color: #5a5a5a;
+  transform: translateY(-1px);
+}
+
+.btn-skydive-pill:active {
+  transform: translateY(0);
+}
+
+/* Scrollbar hiding utility for horizontal mobile snap track */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -108,120 +301,8 @@ html, body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
 
-/* Tactile Card-Stock Controls (Hum signature press-down effect) */
-.btn-hum-primary {
-  --edge: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding: 0 1.6rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--color-accent-ink);
-  background-color: var(--color-accent);
-  border-radius: var(--radius-stock);
-  border: 1px solid var(--border-accent-primary);
-  box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 0 calc(var(--edge) + 4px) 14px -2px var(--shadow-color-btn);
-  cursor: pointer;
-  user-select: none;
-  transition: translate var(--dur-micro) var(--ease-spring), box-shadow var(--dur-micro) var(--ease-spring);
-}
-
-.btn-hum-primary:hover {
-  --edge: 7px;
-  translate: 0 -2px;
-  box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 0 calc(var(--edge) + 6px) 18px -2px var(--shadow-color-btn-hover);
-}
-
-.btn-hum-primary:active {
-  --edge: 1px;
-  translate: 0 4px;
-  box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 0 calc(var(--edge) + 2px) 6px -1px var(--shadow-color-btn-active);
-}
-
-.btn-hum-secondary {
-  --edge: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding: 0 1.5rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--color-ink);
-  background-color: var(--color-card);
-  border-radius: var(--radius-stock);
-  border: 1px solid var(--color-rule);
-  box-shadow: 0 var(--edge) 0 0 var(--color-edge), 0 calc(var(--edge) + 4px) 12px -2px var(--shadow-color-card);
-  cursor: pointer;
-  user-select: none;
-  transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap);
-}
-
-.btn-hum-secondary:hover {
-  --edge: 6px;
-  translate: 0 -2px;
-  box-shadow: 0 var(--edge) 0 0 var(--color-edge), 0 calc(var(--edge) + 6px) 16px -2px var(--shadow-color-card-hover);
-}
-
-.btn-hum-secondary:active {
-  --edge: 1px;
-  translate: 0 3px;
-  box-shadow: 0 var(--edge) 0 0 var(--color-edge), 0 calc(var(--edge) + 2px) 6px -1px var(--shadow-color-card-active);
-}
-
-/* Cut Paper Cards */
-.hum-card {
-  background-color: var(--color-card);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-rule);
-  box-shadow: var(--shadow-card);
-  transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap);
-}
-
-.hum-card-hover:hover {
-  translate: 0 -3px;
-  box-shadow: var(--shadow-card-lifted);
-}
-
-/* Highlighter mark bands */
-mark, .mark-pear {
-  background: color-mix(in oklab, var(--color-accent) 70%, transparent);
-  color: inherit;
-  padding: 0.08em 0.35em;
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.mark-mint {
-  background: color-mix(in oklab, var(--color-mint) 65%, transparent);
-  color: inherit;
-  padding: 0.08em 0.35em;
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.mark-coral {
-  background: color-mix(in oklab, var(--color-accent-3) 30%, transparent);
-  color: inherit;
-  padding: 0.08em 0.35em;
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-/* Subtle organic paper texture */
-.paper-grain {
-  background-color: var(--color-paper);
-  background-image: radial-gradient(var(--grain-dot) 1px, transparent 0);
-  background-size: 24px 24px;
+  .animate-marquee {
+    animation: none !important;
+  }
 }

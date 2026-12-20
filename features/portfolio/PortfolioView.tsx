@@ -1,30 +1,34 @@
 "use client";
 
 import React from "react";
+import IntroPreloader from "./components/IntroPreloader";
 import PortfolioNavbar from "./components/PortfolioNavbar";
-import PortfolioCursor from "./components/PortfolioCursor";
-import RetroBackground from "./components/RetroBackground";
-import HeroSection from "./sections/HeroSection";
-import PortfolioAboutSection from "./sections/PortfolioAboutSection";
-import TechStackSection from "./sections/TechStackSection";
-import WorkExperienceSection from "./sections/WorkExperienceSection";
+import HeroManifestoChapter from "./sections/HeroManifestoChapter";
+import PhoneShowcaseChapter from "./sections/PhoneShowcaseChapter";
+import EngineeringWorkspaceChapter from "./sections/EngineeringWorkspaceChapter";
+import EcosystemOrbitChapter from "./sections/EcosystemOrbitChapter";
+import ProjectsGridSection from "./sections/ProjectsGridSection";
+import ProfileMarqueeSection from "./sections/ProfileMarqueeSection";
+import ClosingCtaSection from "./sections/ClosingCtaSection";
 import PortfolioFooter from "./components/PortfolioFooter";
 
 export default function PortfolioView() {
-    return (
-        <>
-            <PortfolioCursor />
-            <PortfolioNavbar />
-            <RetroBackground />
+  return (
+    <>
+      <IntroPreloader />
+      <PortfolioNavbar />
 
-            <main className="w-full relative z-10 bg-transparent">
-                <HeroSection />
-                <PortfolioAboutSection />
-                <TechStackSection />
-                <WorkExperienceSection />
-            </main>
+      <main className="relative w-full bg-[#101010]">
+        <HeroManifestoChapter />
+        <PhoneShowcaseChapter />
+        <EngineeringWorkspaceChapter />
+        <EcosystemOrbitChapter />
+        <ProjectsGridSection />
+        <ProfileMarqueeSection />
+        <ClosingCtaSection />
+      </main>
 
-            <PortfolioFooter />
-        </>
-    );
+      <PortfolioFooter />
+    </>
+  );
 }
